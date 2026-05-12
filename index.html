@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Ekonomi VII - Uang & Literasi Keuangan</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --error-color: #e74c3c;
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --ans-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: white;
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .hidden { display: none !important; }
+
+        h1, h2 { text-align: center; color: var(--primary-color); }
+
+        /* Start Screen */
+        .input-group {
+            margin: 20px 0;
+            text-align: center;
+        }
+        input[type="text"] {
+            padding: 12px;
+            width: 80%;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        button:hover { background-color: #2980b9; }
+
+        /* Quiz UI */
+        #timer {
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            color: var(--error-color);
+            margin-bottom: 10px;
+            padding: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option {
+            background-color: var(--ans-bg);
+            border: 2px solid #eee;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 16px;
+            color: #444; /* Font jawaban berbeda dari teks umum */
+        }
+
+        .option:hover { background-color: #f9f9f9; border-color: var(--accent-color); }
+
+        .correct { background-color: var(--success-color) !important; color: white !important; border-color: var(--success-color) !important; }
+        .incorrect { background-color: var(--error-color) !important; color: white !important; border-color: var(--error-color) !important; }
+
+        /* Review Screen */
+        .review-item {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+        .review-q { font-weight: bold; }
+        .review-a { color: var(--success-color); font-size: 14px; }
+
+        #score-display {
+            font-size: 48px;
+            text-align: center;
+            color: var(--accent-color);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-container">
+    <div id="start-screen">
+        <h1>Kuis Ekonomi VII: Uang & Keuangan</h1>
+        <div class="input-group">
+            <input type="text" id="player-name" placeholder="Masukkan Nama Anda..." required>
+        </div>
+        <div style="text-align:center;">
+            <button onclick="startQuiz()">Mulai Kuis</button>
+        </div>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div id="timer">Waktu: 60s</div>
+        <div id="question-number" style="font-weight: bold; color: #7f8c8d;"></div>
+        <div class="question-text" id="question-text"></div>
+        <div class="options-container" id="options-container"></div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2>Hasil Kuis: <span id="display-name"></span></h2>
+        <div id="score-display"></div>
+        <hr>
+        <h3>Reviu Jawaban Benar:</h3>
+        <div id="review-container"></div>
+        <div style="text-align:center; margin-top: 20px;">
+            <button onclick="location.reload()">Ulangi Kuis</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "Apa definisi uang menurut materi?", a: "Segala sesuatu yang diterima umum sebagai alat tukar dan alat pembayaran", o: ["Alat untuk menabung saja", "Hanya berupa kertas dan logam", "Barang yang sulit didapat", "Segala sesuatu yang diterima umum sebagai alat tukar dan alat pembayaran"] },
+        { q: "Sistem pertukaran barang antara orang yang saling membutuhkan disebut...", a: "Barter", o: ["Barter", "Uang Giral", "Investasi", "Ekonomi Digital"] },
+        { q: "Salah satu kesulitan dalam tahap barter adalah...", a: "Sulit menemukan kedua belah pihak yang memiliki kebutuhan yang sama", o: ["Terlalu banyak pilihan barang", "Sangat cepat transaksinya", "Sulit menemukan kedua belah pihak yang memiliki kebutuhan yang sama", "Nilai tukar sangat stabil"] },
+        { q: "Berikut yang merupakan syarat uang adalah...", a: "Tahan lama dan tidak mudah rusak", o: ["Sulit untuk dibagi", "Jumlahnya sangat terbatas", "Tahan lama dan tidak mudah rusak", "Nilainya selalu berubah drastis"] },
+        { q: "Fungsi asli uang meliputi...", a: "Alat tukar dan alat satuan hitung", o: ["Alat pembayaran dan penimbun kekayaan", "Alat tukar dan alat satuan hitung", "Alat pembentuk modal", "Alat pemindah kekayaan"] },
+        { q: "Uang yang dikeluarkan oleh Bank Indonesia sebagai bank sentral disebut...", a: "Uang Kartal", o: ["Uang Giral", "Uang Kartal", "Cek", "Giro"] },
+        { q: "Uang giral biasanya digunakan untuk...", a: "Transaksi dalam jumlah besar", o: ["Transaksi sehari-hari di pasar", "Transaksi dalam jumlah besar", "Membeli permen di warung", "Membayar angkutan umum"] },
+        { q: "Cek dan Giro merupakan contoh dari...", a: "Uang Giral", o: ["Uang Kartal", "Uang Giral", "Uang Elektronik", "Investasi Riil"] },
+        { q: "Uang yang dipakai dalam transaksi secara elektronik menurut KBBI disebut...", a: "Uang digital", o: ["Uang digital", "Uang Kartal", "Uang Logam", "Barter Modern"] },
+        { q: "Imbalan yang diterima karena telah meminjamkan dana untuk modal usaha disebut...", a: "Bunga", o: ["Gaji", "Sewa", "Laba", "Bunga"] },
+        { q: "Rumus hubungan antara pendapatan, konsumsi, dan tabungan adalah...", a: "Pendapatan = Konsumsi + Tabungan", o: ["Pendapatan = Konsumsi - Tabungan", "Pendapatan = Konsumsi + Tabungan", "Tabungan = Konsumsi + Pendapatan", "Konsumsi = Tabungan - Pendapatan"] },
+        { q: "Simpanan yang penarikannya hanya dapat dilakukan menurut syarat tertentu yang disepakati disebut...", a: "Tabungan", o: ["Investasi", "Laba", "Tabungan", "Gaji"] },
+        { q: "Apa perbedaan utama investasi dibanding menabung?", a: "Bertujuan mendapatkan keuntungan di masa depan", o: ["Hanya untuk menyimpan uang", "Tidak memiliki risiko", "Bertujuan mendapatkan keuntungan di masa depan", "Hanya dilakukan oleh bank"] },
+        { q: "Contoh aset nyata (riil) dalam investasi adalah...", a: "Emas dan Tanah", o: ["Saham dan Obligasi", "Deposito", "Emas dan Tanah", "Cek dan Giro"] },
+        { q: "Investasi jangka panjang di mana investor melakukan kontrol manajemen secara efektif disebut...", a: "Investasi langsung", o: ["Investasi tidak langsung", "Investasi langsung", "Investasi spekulatif", "Investasi bodong"] },
+        { q: "Salah satu ciri investasi bodong menurut OJK adalah...", a: "Imbal hasil di luar batas kewajaran dalam waktu singkat", o: ["Memiliki izin resmi OJK", "Alamat kantor sangat jelas", "Imbal hasil di luar batas kewajaran dalam waktu singkat", "Menjelaskan cara pengelolaan aset dengan rinci"] },
+        { q: "Pengetahuan, keterampilan, dan keyakinan yang memengaruhi perilaku pengelolaan keuangan disebut...", a: "Literasi keuangan", o: ["Inklusi keuangan", "Literasi keuangan", "Investasi keuangan", "Manajemen risiko"] },
+        { q: "Kelompok orang yang punya pengetahuan tentang lembaga jasa keuangan tapi belum punya keterampilan menggunakan produknya disebut...", a: "Less literate", o: ["Well literate", "Sufficient literate", "Less literate", "Not literate"] },
+        { q: "Sistem pengelolaan keuangan keluarga dengan menyimpan uang dalam wadah sesuai rencana disebut...", a: "Sistem Amplop", o: ["Sistem Buku Kas", "Sistem Amplop", "Sistem Digital", "Sistem Telegrafis"] },
+        { q: "Evaluasi dalam reviu keuangan keluarga bertujuan untuk...", a: "Menilai seberapa baik rencana dijalankan berdasarkan hasil", o: ["Mencatat pendapatan harian", "Menentukan jenis sepeda yang dibeli", "Menilai seberapa baik rencana dijalankan berdasarkan hasil", "Meningkatkan gaya hidup"] }
+    ];
+
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    let timeLeft = 60;
+    let isAnswered = false;
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function startQuiz() {
+        const name = document.getElementById('player-name').value;
+        if (!name) {
+            alert("Harap masukkan nama!");
+            return;
+        }
+
+        document.getElementById('display-name').innerText = name;
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+
+        currentQuestions = [...quizData];
+        shuffleArray(currentQuestions);
+        showQuestion();
+    }
+
+    function showQuestion() {
+        isAnswered = false;
+        timeLeft = 60;
+        document.getElementById('timer').innerText = `Waktu: ${timeLeft}s`;
+        
+        const qData = currentQuestions[currentQuestionIndex];
+        document.getElementById('question-number').innerText = `Soal ${currentQuestionIndex + 1} dari ${currentQuestions.length}`;
+        document.getElementById('question-text').innerText = qData.q;
+        
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+
+        let shuffledOptions = [...qData.o];
+        shuffleArray(shuffledOptions);
+
+        shuffledOptions.forEach(opt => {
+            const btn = document.createElement('div');
+            btn.className = 'option';
+            btn.innerText = opt;
+            btn.onclick = () => selectOption(btn, opt, qData.a);
+            optionsContainer.appendChild(btn);
+        });
+
+        startTimer();
+    }
+
+    function startTimer() {
+        clearInterval(timer);
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `Waktu: ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                autoShowCorrect();
+            }
+        }, 1000);
+    }
+
+    function selectOption(element, selected, correct) {
+        if (isAnswered) return;
+        isAnswered = true;
+        clearInterval(timer);
+
+        if (selected === correct) {
+            element.classList.add('correct');
+            score++;
+        } else {
+            element.classList.add('incorrect');
+            showCorrectInOptions(correct);
+        }
+
+        setTimeout(nextQuestion, 2000);
+    }
+
+    function showCorrectInOptions(correct) {
+        const options = document.getElementsByClassName('option');
+        for (let opt of options) {
+            if (opt.innerText === correct) {
+                opt.classList.add('correct');
+            }
+        }
+    }
+
+    function autoShowCorrect() {
+        if (isAnswered) return;
+        isAnswered = true;
+        const correct = currentQuestions[currentQuestionIndex].a;
+        showCorrectInOptions(correct);
+        setTimeout(nextQuestion, 2000);
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < currentQuestions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+
+        const finalScore = (score / currentQuestions.length) * 100;
+        document.getElementById('score-display').innerText = `Skor: ${finalScore.toFixed(0)}`;
+
+        const reviewContainer = document.getElementById('review-container');
+        currentQuestions.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'review-item';
+            div.innerHTML = `
+                <div class="review-q">${index + 1}. ${item.q}</div>
+                <div class="review-a">Jawaban Benar: ${item.a}</div>
+            `;
+            reviewContainer.appendChild(div);
+        });
+    }
+</script>
+
+</body>
+</html>
